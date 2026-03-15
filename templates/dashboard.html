@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema de Estoque</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">Controle de Estoque</span>
+            <div class="d-flex align-items-center">
+                <span class="text-light me-3">Olá, {{ nome_usuario }}</span>
+                <a href="/logout" class="btn btn-outline-light btn-sm">Sair</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Visão Geral do Estoque</h2>
+            <div>
+                {% if session.eh_admin %}
+                    <a href="/cadastro_usuario" class="btn btn-warning me-2">Gerenciar Usuários</a>
+                {% endif %}
+                <a href="/cadastro_produto" class="btn btn-success">Cadastrar Novo Produto</a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Produto</th>
+                            <th>Qtd. Atual</th>
+                            <th>Qtd. Mínima</th>
+                            <th>Preço (R$)</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produto in produtos %}
+                        
+                        <tr class="{% if produto.quantidade <= produto.quantidade_minima %}table-danger{% endif %}">
+                            <td>{{ produto.id }}</td>
+                            <td>{{ produto.nome }}</td>
+                            <td><strong>{{ produto.quantidade }}</strong></td>
+                            <td>{{ produto.quantidade_minima }}</td>
+                            <td>{{ produto.preco }}</td>
+                            
+                            <td>
+                                <a href="/movimentar/{{ produto.id }}" class="btn btn-primary btn-sm">Entrada/Saída</a>
+                                <a href="/excluir/{{ produto.id }}" class="btn btn-danger btn-sm" onclick="return confirm('Tem certeza que deseja excluir este produto? Esta ação não pode ser desfeita.');">Excluir</a>
+                            </td>
+                        </tr>
+                        
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">Nenhum produto cadastrado no estoque.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
